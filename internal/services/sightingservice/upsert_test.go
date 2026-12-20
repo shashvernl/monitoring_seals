@@ -8,14 +8,6 @@ import (
 	"github.com/shashvernl/monitoring_seals/internal/models"
 )
 
-type storageStub struct {
-	Storage
-	returnedID uint64
-	err        error
-	calls      int
-	received   *models.SealSighting
-}
-
 func (stub *storageStub) UpsertSealSighting(
 	ctx context.Context,
 	sighting *models.SealSighting,

@@ -1,0 +1,24 @@
+package sightingservice
+
+import (
+	"context"
+	"fmt"
+)
+
+func (service *Service) DeleteSealSighting(
+	ctx context.Context,
+	id uint64,
+) error {
+	if id == 0 {
+		return ErrInvalidSightingID
+	}
+
+	err := service.storage.DeleteSealSighting(ctx, id)
+	if err != nil {
+		return fmt.Errorf(
+			"ошибка удаления наблюдения: %w", err,
+		)
+	}
+
+	return nil
+}
