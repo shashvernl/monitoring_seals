@@ -1,4 +1,4 @@
-package pgstorage
+package sightingstorage
 
 import (
 	"context"
@@ -9,7 +9,7 @@ import (
 	"github.com/shashvernl/monitoring_seals/internal/models"
 )
 
-func (storage *PGstorage) UpsertSealSighting(
+func (storage *Storage) UpsertSealSighting(
 	ctx context.Context,
 	sighting *models.SealSighting,
 ) (uint64, error) {
@@ -43,7 +43,7 @@ func (storage *PGstorage) UpsertSealSighting(
 	return id, nil
 }
 
-func (storage *PGstorage) upsertQuery(
+func (storage *Storage) upsertQuery(
 	sighting *models.SealSighting,
 ) squirrel.Sqlizer {
 	sealSighting := &SealSighting{

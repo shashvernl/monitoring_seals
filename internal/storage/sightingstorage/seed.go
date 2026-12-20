@@ -1,11 +1,11 @@
-package pgstorage
+package sightingstorage
 
 import (
 	"context"
 	"fmt"
 )
 
-func (s *PGstorage) seedData(ctx context.Context) error {
+func (s *Storage) seedData(ctx context.Context) error {
 	sql := `
         INSERT INTO seal_species
             (name, latin_name, description, habitat)

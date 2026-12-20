@@ -1,4 +1,4 @@
-package pgstorage
+package sightingstorage
 
 import (
 	"reflect"
@@ -10,7 +10,7 @@ import (
 )
 
 func TestGetQuery(t *testing.T) {
-	storage := &PGstorage{}
+	storage := &Storage{}
 
 	id := uint64(10)
 	speciesID := uint64(1)

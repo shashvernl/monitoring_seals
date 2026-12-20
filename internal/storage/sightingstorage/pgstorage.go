@@ -1,4 +1,4 @@
-package pgstorage
+package sightingstorage
 
 import (
 	"context"
@@ -8,11 +8,11 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-type PGstorage struct {
+type Storage struct {
 	db *pgxpool.Pool
 }
 
-func NewPGStorage(connString string) (*PGstorage, error) {
+func New(connString string) (*Storage, error) {
 	config, err := pgxpool.ParseConfig(connString)
 	if err != nil {
 		return nil, fmt.Errorf("ошибка конфигурации PostgreSQL: %w", err)
@@ -36,7 +36,7 @@ func NewPGStorage(connString string) (*PGstorage, error) {
 		return nil, fmt.Errorf("ошибка подключения к PostgreSQL: %w", err)
 	}
 
-	storage := &PGstorage{
+	storage := &Storage{
 		db: db,
 	}
 
@@ -57,7 +57,7 @@ func NewPGStorage(connString string) (*PGstorage, error) {
 	return storage, nil
 }
 
-func (s *PGstorage) initTables(ctx context.Context) error {
+func (s *Storage) initTables(ctx context.Context) error {
 	sql := `
         CREATE TABLE IF NOT EXISTS seal_species (
             id BIGSERIAL PRIMARY KEY,
@@ -111,6 +111,6 @@ func (s *PGstorage) initTables(ctx context.Context) error {
 
 }
 
-func (s *PGstorage) Close() {
+func (s *Storage) Close() {
 	s.db.Close()
 }

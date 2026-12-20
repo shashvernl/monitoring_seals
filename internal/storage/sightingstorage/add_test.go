@@ -1,4 +1,4 @@
-package pgstorage
+package sightingstorage
 
 import (
 	"context"
@@ -10,7 +10,7 @@ import (
 )
 
 func TestUpsertQueryInsert(t *testing.T) {
-	storage := &PGstorage{}
+	storage := &Storage{}
 
 	sighting := &models.SealSighting{
 		SpeciesID: 1,
@@ -46,7 +46,7 @@ func TestUpsertQueryInsert(t *testing.T) {
 }
 
 func TestUpsertQueryUpdate(t *testing.T) {
-	storage := &PGstorage{}
+	storage := &Storage{}
 	sighting := &models.SealSighting{
 		ID:        10,
 		SpeciesID: 1,
@@ -83,7 +83,7 @@ func TestUpsertQueryUpdate(t *testing.T) {
 }
 
 func TestUpsertSealSightingNil(t *testing.T) {
-	storage := &PGstorage{}
+	storage := &Storage{}
 	id, err := storage.UpsertSealSighting(
 		context.Background(),
 		nil,

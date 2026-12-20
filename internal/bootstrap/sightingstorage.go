@@ -7,10 +7,12 @@ import (
 	"strconv"
 
 	"github.com/shashvernl/monitoring_seals/config"
-	"github.com/shashvernl/monitoring_seals/internal/storage/pgstorage"
+	"github.com/shashvernl/monitoring_seals/internal/storage/sightingstorage"
 )
 
-func InitPGStorage(cfg *config.Config) (*pgstorage.PGstorage, error) {
+func InitSightingStorage(
+	cfg *config.Config,
+) (*sightingstorage.Storage, error) {
 	dbConfig := cfg.Database
 	connectionURL := url.URL{
 		Scheme: "postgres",
@@ -28,17 +30,15 @@ func InitPGStorage(cfg *config.Config) (*pgstorage.PGstorage, error) {
 	query := connectionURL.Query()
 	query.Set("sslmode", dbConfig.SSLMode)
 	connectionURL.RawQuery = query.Encode()
-
-	storage, err := pgstorage.NewPGStorage(
+	storage, err := sightingstorage.New(
 		connectionURL.String(),
 	)
-
 	if err != nil {
 		return nil, fmt.Errorf(
-			"ошибка инициализации PostgreSQL: %w", err,
+			"ошибка инициализации хранилища наблюдений: %w",
+			err,
 		)
 	}
-
 	return storage, nil
 
 }

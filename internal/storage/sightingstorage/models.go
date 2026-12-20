@@ -1,4 +1,4 @@
-package pgstorage
+package sightingstorage
 
 import "time" //тут мы связываем модели и столбцы таблиц в postgres
 

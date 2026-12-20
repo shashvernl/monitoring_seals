@@ -1,4 +1,4 @@
-package pgstorage
+package sightingstorage
 
 import (
 	"context"
@@ -10,7 +10,7 @@ import (
 	"github.com/shashvernl/monitoring_seals/internal/models"
 )
 
-func (storage *PGstorage) GetSealSightings(
+func (storage *Storage) GetSealSightings(
 	ctx context.Context,
 	filter models.SealSightingFilter,
 ) ([]*models.SealSighting, error) {
@@ -54,7 +54,7 @@ func (storage *PGstorage) GetSealSightings(
 	return result, nil
 }
 
-func (storage *PGstorage) getQuery(
+func (storage *Storage) getQuery(
 	filter models.SealSightingFilter,
 ) squirrel.Sqlizer {
 	query := squirrel.
@@ -105,7 +105,7 @@ func (storage *PGstorage) getQuery(
 	)
 }
 
-func (storage *PGstorage) GetSealSpecies(
+func (storage *Storage) GetSealSpecies(
 	ctx context.Context,
 ) ([]*models.SealSpecies, error) {
 	query := squirrel.
@@ -158,7 +158,7 @@ func (storage *PGstorage) GetSealSpecies(
 
 	return result, nil
 }
-func (storage *PGstorage) GetObservationRegions(
+func (storage *Storage) GetObservationRegions(
 	ctx context.Context,
 ) ([]*models.ObservationRegion, error) {
 	query := squirrel.
