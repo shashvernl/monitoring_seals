@@ -1,0 +1,19 @@
+redis:
+  host: "localhost"
+  port: 16379
+  db: 0 # номер логической базы редис
+
+kafka:
+  host: "localhost"
+  port: 19092
+  seal_sighting_event_topic_name: "seal_sightings.events"
+
+SealSightingsServiceSettings:
+  grpcAddr: ":50051"
+  httpAddr: ":8080"
+  sealStatisticAddr: "localhost:50052"
+  minCount: 1
+
+SealStatisticServiceSettings:
+  grpcAddr: ":50052"
+  cacheTTLSeconds: 300 # время жизни инфы в кеше
