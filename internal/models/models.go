@@ -29,11 +29,11 @@ type SealSighting struct {
 }
 
 type SealStatistics struct {
-	TotalSightings      uint64
-	TotalAnimalObserved uint64
-	AverageCount        float64
-	MinCount            int
-	MaxCount            int
+	TotalSightings       uint64
+	TotalAnimalsObserved uint64
+	AverageCount         float64
+	MinCount             int
+	MaxCount             int
 }
 
 type SealSightingEvent struct {
