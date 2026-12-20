@@ -20,13 +20,13 @@ func (service *Service) GetSealStatistics(
 		)
 	}
 
-	statistics, found, err := service.cache.Get(
+	statistics, found, version, cacheErr := service.cache.Get(
 		ctx,
 		filter,
 	)
 
-	if err != nil {
-		log.Printf("ошибка чтения кэша: %v", err)
+	if cacheErr != nil {
+		log.Printf("ошибка чтения кэша: %v", cacheErr)
 	} else if found {
 		log.Println("Cache Hit: статистика получена из Redis")
 
@@ -46,13 +46,20 @@ func (service *Service) GetSealStatistics(
 		)
 	}
 
-	err = service.cache.Set(
-		ctx,
-		filter,
-		statistics,
-	)
-	if err != nil {
-		log.Printf("ошибка сохранения статистики в кэш: %v", err)
+	if cacheErr == nil {
+		err = service.cache.Set(
+			ctx,
+			filter,
+			statistics,
+			version,
+		)
+
+		if err != nil {
+			log.Printf(
+				"ошибка сохранения статистики в кэш: %v",
+				err,
+			)
+		}
 	}
 
 	return statistics, nil

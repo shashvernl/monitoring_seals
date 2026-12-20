@@ -197,3 +197,32 @@ func TestInvalidateStatisticsError(t *testing.T) {
 		t.Errorf("ожидалась ошибка Redis: %v", err)
 	}
 }
+
+func TestGetStatisticsPreservesCacheVersion(t *testing.T) {
+	storage := &storageStub{
+		statistics: validStatistics(),
+	}
+
+	cache := &cacheStub{
+		found:   false,
+		version: 7,
+	}
+
+	service := New(storage, cache)
+
+	_, err := service.GetSealStatistics(
+		context.Background(),
+		models.SealSightingFilter{},
+	)
+
+	if err != nil {
+		t.Fatalf("неожиданная ошибка: %v", err)
+	}
+
+	if cache.savedVersion != 7 {
+		t.Errorf(
+			"ожидалась версия кэша 7, получено %d",
+			cache.savedVersion,
+		)
+	}
+}

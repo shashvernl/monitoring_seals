@@ -31,6 +31,8 @@ type cacheStub struct {
 	getCalls        int
 	setCalls        int
 	invalidateCalls int
+	version         uint64
+	savedVersion    uint64
 
 	savedStatistics *models.SealStatistics
 }
@@ -38,21 +40,27 @@ type cacheStub struct {
 func (stub *cacheStub) Get(
 	ctx context.Context,
 	filter models.SealSightingFilter,
-) (*models.SealStatistics, bool, error) {
+) (*models.SealStatistics, bool, uint64, error) {
 	stub.getCalls++
-	return stub.statistics, stub.found, stub.getErr
+
+	return stub.statistics,
+		stub.found,
+		stub.version,
+		stub.getErr
 }
 
 func (stub *cacheStub) Set(
 	ctx context.Context,
 	filter models.SealSightingFilter,
 	statistics *models.SealStatistics,
+	version uint64,
 ) error {
 	stub.setCalls++
 	stub.savedStatistics = statistics
+	stub.savedVersion = version
+
 	return stub.setErr
 }
-
 func (stub *cacheStub) Invalidate(
 	ctx context.Context,
 ) error {

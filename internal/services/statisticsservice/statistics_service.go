@@ -17,12 +17,13 @@ type Cache interface {
 	Get(
 		ctx context.Context,
 		filter models.SealSightingFilter,
-	) (*models.SealStatistics, bool, error)
+	) (*models.SealStatistics, bool, uint64, error)
 
 	Set(
 		ctx context.Context,
 		filter models.SealSightingFilter,
 		statistics *models.SealStatistics,
+		version uint64,
 	) error
 
 	Invalidate(ctx context.Context) error
