@@ -70,7 +70,7 @@ SealStatisticsServiceSettings:
 		t.Error("unexpected minimum seal count")
 	}
 
-	if cfg.SealStatisticServiceSettings.CacheTTLSeconds != 300 {
+	if cfg.SealStatisticsServiceSettings.CacheTTLSeconds != 300 {
 		t.Error("unexpected cache TTL")
 	}
 }

@@ -12,8 +12,8 @@ type Config struct {
 	Redis    RedisConfig    `yaml:"redis"`
 	Kafka    KafkaConfig    `yaml:"kafka"`
 
-	SealSightingsServiceSettings SealSightingsServiceSettings  `yaml:"SealSightingsServiceSettings"`
-	SealStatisticServiceSettings SealStatisticsServiceSettings `yaml:"SealStatisticsServiceSettings"`
+	SealSightingsServiceSettings  SealSightingsServiceSettings  `yaml:"SealSightingsServiceSettings"`
+	SealStatisticsServiceSettings SealStatisticsServiceSettings `yaml:"SealStatisticsServiceSettings"`
 }
 
 type DatabaseConfig struct {
@@ -21,7 +21,7 @@ type DatabaseConfig struct {
 	Port     int    `yaml:"port"`
 	Username string `yaml:"-"`
 	Password string `yaml:"-"`
-	SSlMode  string `yaml:"ssl_mode"`
+	SSLMode  string `yaml:"ssl_mode"`
 	DBName   string `yaml:"-"`
 }
 

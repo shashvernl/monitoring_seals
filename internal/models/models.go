@@ -31,7 +31,8 @@ type SealSighting struct {
 type SealStatistics struct {
 	TotalSightings      uint64
 	TotalAnimalObserved uint64
-	AverageCount        int
+	AverageCount        float64
+	MinCount            int
 	MaxCount            int
 }
 
