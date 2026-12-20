@@ -42,3 +42,10 @@ type SealSightingEvent struct {
 	SpeciesID  uint64
 	RegionID   uint64
 }
+type SealSightingFilter struct {
+	ID        *uint64
+	SpeciesID *uint64
+	RegionID  *uint64
+	DateFrom  *time.Time
+	DateTo    *time.Time
+}
