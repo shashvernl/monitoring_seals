@@ -1,0 +1,74 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "seal_statistics_api/seal_statistics.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "SealStatisticsService"
+    }
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {},
+  "definitions": {
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "rpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    },
+    "v1SealStatistics": {
+      "type": "object",
+      "properties": {
+        "total_sightings": {
+          "type": "string",
+          "format": "uint64"
+        },
+        "total_animals_observed": {
+          "type": "string",
+          "format": "uint64"
+        },
+        "average_count": {
+          "type": "number",
+          "format": "double"
+        },
+        "min_count": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "max_count": {
+          "type": "integer",
+          "format": "int32"
+        }
+      }
+    }
+  }
+}

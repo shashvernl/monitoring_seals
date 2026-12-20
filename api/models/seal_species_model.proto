@@ -1,0 +1,13 @@
+syntax = "proto3";
+
+package seals.models.v1;
+
+option go_package = "github.com/shashvernl/monitoring_seals/internal/pb/models;models";
+
+message SealSpecies {
+    uint64 id = 1;
+    string name = 2;
+    string latin_name = 3;
+    string description = 4;
+    string habitat = 5;
+}

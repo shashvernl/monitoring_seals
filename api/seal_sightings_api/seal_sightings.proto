@@ -1,0 +1,83 @@
+syntax = "proto3";
+
+package seals.sightings.v1;
+
+option go_package = "github.com/shashvernl/monitoring_seals/internal/pb/seal_sightings_api;seal_sightings_api";
+
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+
+import "models/seal_species_model.proto";
+import "models/observation_region_model.proto";
+import "models/seal_sighting_model.proto";
+import "models/seal_statistics_model.proto";
+
+service SealSightingsService {
+
+    rpc UpsertSealSighting(UpsertSealSightingRequest)
+        returns (UpsertSealSightingResponse) {
+        option (google.api.http) = {
+            post: "/api/v1/sightings"
+            body: "*"
+        };
+    }
+
+    rpc GetSealSightings(seals.models.v1.SealSightingFilter)
+        returns (GetSealSightingsResponse) {
+        option (google.api.http) = {
+            get: "/api/v1/sightings"
+        };
+    }
+
+    rpc DeleteSealSighting(DeleteSealSightingRequest)
+        returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            delete: "/api/v1/sightings/{id}"
+        };
+    }
+
+    rpc GetSealSpecies(google.protobuf.Empty)
+        returns (GetSealSpeciesResponse) {
+        option (google.api.http) = {
+            get: "/api/v1/species"
+        };
+    }
+
+    rpc GetObservationRegions(google.protobuf.Empty)
+        returns (GetObservationRegionsResponse) {
+        option (google.api.http) = {
+            get: "/api/v1/regions"
+        };
+    }
+
+    rpc GetSealStatistics(seals.models.v1.SealSightingFilter)
+        returns (seals.models.v1.SealStatistics) {
+        option (google.api.http) = {
+            get: "/api/v1/statistics"
+        };
+    }
+}
+
+message UpsertSealSightingRequest {
+    seals.models.v1.SealSighting sighting = 1;
+}
+
+message UpsertSealSightingResponse {
+    uint64 id = 1;
+}
+
+message GetSealSightingsResponse {
+    repeated seals.models.v1.SealSighting sightings = 1;
+}
+
+message DeleteSealSightingRequest {
+    uint64 id = 1;
+}
+
+message GetSealSpeciesResponse {
+    repeated seals.models.v1.SealSpecies species = 1;
+}
+
+message GetObservationRegionsResponse {
+    repeated seals.models.v1.ObservationRegion regions = 1;
+}

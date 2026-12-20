@@ -1,0 +1,27 @@
+syntax = "proto3";
+
+package seals.models.v1;
+
+option go_package = "github.com/shashvernl/monitoring_seals/internal/pb/models;models";
+
+import "google/protobuf/timestamp.proto";
+
+message SealSighting {
+    uint64 id = 1;
+    uint64 species_id = 2;
+    uint64 region_id = 3;
+    google.protobuf.Timestamp sighting_date = 4;
+    int32 count = 5;
+    double latitude = 6;
+    double longitude = 7;
+    string notes = 8;
+}
+
+
+message SealSightingFilter {
+    optional uint64 id = 1;
+    optional uint64 species_id = 2;
+    optional uint64 region_id = 3;
+    google.protobuf.Timestamp date_from = 4;
+    google.protobuf.Timestamp date_to = 5;
+}

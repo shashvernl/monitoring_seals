@@ -1,0 +1,13 @@
+syntax = "proto3";
+
+package seals.models.v1;
+
+option go_package = "github.com/shashvernl/monitoring_seals/internal/pb/models;models";
+
+message SealStatistics {
+    uint64 total_sightings = 1;
+    uint64 total_animals_observed = 2;
+    double average_count = 3;
+    int32 min_count = 4;
+    int32 max_count = 5;
+}
