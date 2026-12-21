@@ -5,18 +5,46 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
+type database interface {
+	Ping(ctx context.Context) error
+
+	Exec(
+		ctx context.Context,
+		sql string,
+		args ...any,
+	) (pgconn.CommandTag, error)
+
+	Query(
+		ctx context.Context,
+		sql string,
+		args ...any,
+	) (pgx.Rows, error)
+
+	QueryRow(
+		ctx context.Context,
+		sql string,
+		args ...any,
+	) pgx.Row
+
+	Close()
+}
+
 type Storage struct {
-	db *pgxpool.Pool
+	db database
 }
 
 func New(connString string) (*Storage, error) {
 	config, err := pgxpool.ParseConfig(connString)
 	if err != nil {
-		return nil, fmt.Errorf("ошибка конфигурации PostgreSQL: %w", err)
-
+		return nil, fmt.Errorf(
+			"ошибка конфигурации PostgreSQL: %w",
+			err,
+		)
 	}
 
 	ctx, cancel := context.WithTimeout(
@@ -27,13 +55,27 @@ func New(connString string) (*Storage, error) {
 
 	db, err := pgxpool.NewWithConfig(ctx, config)
 	if err != nil {
-		return nil, fmt.Errorf("ошибка создания пула подключений: %w", err)
+		return nil, fmt.Errorf(
+			"ошибка создания пула соединений: %w",
+			err,
+		)
 	}
 
-	err = db.Ping(ctx)
+	return initStorage(ctx, db)
+}
+
+func initStorage(
+	ctx context.Context,
+	db database,
+) (*Storage, error) {
+	err := db.Ping(ctx)
 	if err != nil {
 		db.Close()
-		return nil, fmt.Errorf("ошибка подключения к PostgreSQL: %w", err)
+
+		return nil, fmt.Errorf(
+			"ошибка подключения к PostgreSQL: %w",
+			err,
+		)
 	}
 
 	storage := &Storage{
@@ -43,14 +85,20 @@ func New(connString string) (*Storage, error) {
 	err = storage.initTables(ctx)
 	if err != nil {
 		db.Close()
-		return nil, fmt.Errorf("ошибка создания таблиц: %w", err)
+
+		return nil, fmt.Errorf(
+			"ошибка создания таблиц: %w",
+			err,
+		)
 	}
 
 	err = storage.seedData(ctx)
 	if err != nil {
 		db.Close()
+
 		return nil, fmt.Errorf(
-			"ошибка инициализации справочников: %w", err,
+			"ошибка инициализации справочников: %w",
+			err,
 		)
 	}
 
