@@ -2,9 +2,11 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log"
 	"net"
+	"net/http"
 	"os"
 	"os/signal"
 	"syscall"
@@ -81,11 +83,24 @@ func run(ctx context.Context) error {
 		producer,
 	)
 
+	handler := api.New(service, stats)
+
+	router, err := newRouter(ctx, handler)
+	if err != nil {
+		return err
+	}
+
+	if settings.HTTPAddr == "" {
+		return fmt.Errorf(
+			"не задан httpAddr",
+		)
+	}
+
 	server := grpc.NewServer()
 
 	pb.RegisterSealSightingsServiceServer(
 		server,
-		api.New(service, stats),
+		handler,
 	)
 
 	listener, err := net.Listen(
@@ -93,38 +108,87 @@ func run(ctx context.Context) error {
 		settings.GRPCAddr,
 	)
 	if err != nil {
-		return fmt.Errorf(
-			"gRPC наблюдений: %w",
-			err,
-		)
+		return err
+	}
+	defer listener.Close()
+
+	web, err := net.Listen(
+		"tcp",
+		settings.HTTPAddr,
+	)
+	if err != nil {
+		return err
+	}
+	defer web.Close()
+
+	httpServer := &http.Server{
+		Handler:           router,
+		ReadHeaderTimeout: 5 * time.Second,
 	}
 
-	done := make(chan error, 1)
+	done := make(chan error, 2)
 
 	go func() {
 		done <- server.Serve(listener)
 	}()
 
+	go func() {
+		err := httpServer.Serve(web)
+
+		if errors.Is(err, http.ErrServerClosed) {
+			err = nil
+		}
+
+		done <- err
+	}()
+
 	log.Printf(
-		"Наблюдения: %s, статистика: %s",
+		"gRPC %s, HTTP %s",
 		listener.Addr(),
-		settings.SealStatisticsAddr,
+		web.Addr(),
 	)
 
+	remaining := 2
+
+	var result error
+
 	select {
-	case err := <-done:
-		return err
+	case result = <-done:
+		remaining--
 
 	case <-ctx.Done():
-		timer := time.AfterFunc(
-			5*time.Second,
-			server.Stop,
-		)
-
-		server.GracefulStop()
-
-		timer.Stop()
-
-		return <-done
 	}
+
+	shutdown, cancel := context.WithTimeout(
+		context.Background(),
+		5*time.Second,
+	)
+	defer cancel()
+
+	timer := time.AfterFunc(
+		5*time.Second,
+		server.Stop,
+	)
+
+	if err := httpServer.Shutdown(shutdown); err != nil {
+		httpServer.Close()
+
+		result = errors.Join(
+			result,
+			err,
+		)
+	}
+
+	server.GracefulStop()
+
+	timer.Stop()
+
+	for range remaining {
+		result = errors.Join(
+			result,
+			<-done,
+		)
+	}
+
+	return result
 }
