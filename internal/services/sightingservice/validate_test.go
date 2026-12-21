@@ -24,7 +24,7 @@ func validSighting() *models.SealSighting {
 }
 
 func TestValidateSighting(t *testing.T) {
-	service := New(nil, 1)
+	service := New(nil, 1, &producerStub{})
 	tests := []struct {
 		name        string
 		modify      func(*models.SealSighting)
@@ -160,7 +160,7 @@ func TestValidateSighting(t *testing.T) {
 }
 
 func TestValidateNilSighting(t *testing.T) {
-	service := New(nil, 1)
+	service := New(nil, 1, &producerStub{})
 	err := service.validateSighting(nil)
 
 	if !errors.Is(err, ErrNilSighting) {
@@ -169,7 +169,7 @@ func TestValidateNilSighting(t *testing.T) {
 }
 
 func TestValidateCustomMinCount(t *testing.T) {
-	service := New(nil, 10)
+	service := New(nil, 10, &producerStub{})
 	sighting := validSighting()
 	sighting.Count = 5
 
@@ -181,7 +181,7 @@ func TestValidateCustomMinCount(t *testing.T) {
 }
 
 func TestValidateFilter(t *testing.T) {
-	service := New(nil, 1)
+	service := New(nil, 1, &producerStub{})
 
 	zero := uint64(0)
 	validID := uint64(1)

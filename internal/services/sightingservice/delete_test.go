@@ -18,7 +18,7 @@ func (stub *storageStub) DeleteSealSighting(
 func TestDeleteSealSightingSuccess(t *testing.T) {
 	storage := &storageStub{}
 
-	service := New(storage, 1)
+	service := New(storage, 1, &producerStub{})
 
 	err := service.DeleteSealSighting(
 		context.Background(),
@@ -37,7 +37,7 @@ func TestDeleteSealSightingSuccess(t *testing.T) {
 func TestDeleteSealSightingInvalidID(t *testing.T) {
 	storage := &storageStub{}
 
-	service := New(storage, 1)
+	service := New(storage, 1, &producerStub{})
 
 	err := service.DeleteSealSighting(
 		context.Background(),
@@ -60,7 +60,7 @@ func TestDeleteSealSightingStorageError(t *testing.T) {
 		err: storageError,
 	}
 
-	service := New(storage, 1)
+	service := New(storage, 1, &producerStub{})
 
 	err := service.DeleteSealSighting(
 		context.Background(),

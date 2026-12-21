@@ -60,7 +60,7 @@ func (stub *storageStub) GetObservationRegions(
 
 func TestGetSealSightingsSuccess(t *testing.T) {
 	storage := &storageStub{}
-	service := New(storage, 1)
+	service := New(storage, 1, &producerStub{})
 
 	sightings, err := service.GetSealSightings(
 		context.Background(),
@@ -89,7 +89,7 @@ func TestGetSealSightingsSuccess(t *testing.T) {
 
 func TestGetSealSightingsInvalidFilter(t *testing.T) {
 	storage := &storageStub{}
-	service := New(storage, 1)
+	service := New(storage, 1, &producerStub{})
 
 	zero := uint64(0)
 
@@ -122,7 +122,7 @@ func TestGetSealSightingsStorageError(t *testing.T) {
 		err: storageError,
 	}
 
-	service := New(storage, 1)
+	service := New(storage, 1, &producerStub{})
 
 	_, err := service.GetSealSightings(
 		context.Background(),
@@ -136,7 +136,7 @@ func TestGetSealSightingsStorageError(t *testing.T) {
 
 func TestGetSealSpeciesSuccess(t *testing.T) {
 	storage := &storageStub{}
-	service := New(storage, 1)
+	service := New(storage, 1, &producerStub{})
 
 	species, err := service.GetSealSpecies(
 		context.Background(),
@@ -162,7 +162,7 @@ func TestGetSealSpeciesError(t *testing.T) {
 		err: storageError,
 	}
 
-	service := New(storage, 1)
+	service := New(storage, 1, &producerStub{})
 
 	_, err := service.GetSealSpecies(context.Background())
 
@@ -173,7 +173,7 @@ func TestGetSealSpeciesError(t *testing.T) {
 
 func TestGetObservationRegionsSuccess(t *testing.T) {
 	storage := &storageStub{}
-	service := New(storage, 1)
+	service := New(storage, 1, &producerStub{})
 
 	regions, err := service.GetObservationRegions(
 		context.Background(),
@@ -199,7 +199,7 @@ func TestGetObservationRegionsError(t *testing.T) {
 		err: storageError,
 	}
 
-	service := New(storage, 1)
+	service := New(storage, 1, &producerStub{})
 
 	_, err := service.GetObservationRegions(
 		context.Background(),

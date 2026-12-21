@@ -14,8 +14,15 @@ func (service *Service) UpsertSealSighting(
 	err := service.validateSighting(sighting)
 	if err != nil {
 		return 0, fmt.Errorf(
-			"ошибка валидации наблюдения: %w", err,
+			"ошибка валидации наблюдения: %w",
+			err,
 		)
+	}
+
+	eventType := models.SealSightingCreated
+
+	if sighting.ID != 0 {
+		eventType = models.SealSightingUpdated
 	}
 
 	id, err := service.storage.UpsertSealSighting(
@@ -24,9 +31,19 @@ func (service *Service) UpsertSealSighting(
 	)
 	if err != nil {
 		return 0, fmt.Errorf(
-			"ошибка сохранения наблюдения: %w", err,
+			"ошибка сохранения наблюдения: %w",
+			err,
 		)
 	}
+
+	event := models.SealSightingEvent{
+		EventType:  eventType,
+		SightingID: id,
+		SpeciesID:  sighting.SpeciesID,
+		RegionID:   sighting.RegionID,
+	}
+
+	service.publishEvent(ctx, event)
 
 	return id, nil
 }

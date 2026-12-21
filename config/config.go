@@ -35,6 +35,7 @@ type KafkaConfig struct {
 	Host                       string `yaml:"host"`
 	Port                       int    `yaml:"port"`
 	SealSightingEventTopicName string `yaml:"seal_sighting_event_topic_name"`
+	ConsumerGroupID            string `yaml:"consumer_group_id"`
 }
 
 type SealSightingsServiceSettings struct {

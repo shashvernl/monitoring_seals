@@ -23,7 +23,7 @@ func TestUpsertSealSightingSuccess(t *testing.T) {
 		returnedID: 15,
 	}
 
-	service := New(storage, 1)
+	service := New(storage, 1, &producerStub{})
 
 	sighting := validSighting()
 
@@ -59,7 +59,7 @@ func TestUpsertSealSightingStorageError(t *testing.T) {
 		err: storageError,
 	}
 
-	service := New(storage, 1)
+	service := New(storage, 1, &producerStub{})
 
 	id, err := service.UpsertSealSighting(
 		context.Background(),
@@ -80,7 +80,7 @@ func TestUpsertSealSightingStorageError(t *testing.T) {
 
 func TestUpsertSealSightingValidationError(t *testing.T) {
 	storage := &storageStub{}
-	service := New(storage, 1)
+	service := New(storage, 1, &producerStub{})
 	sighting := validSighting()
 	sighting.Count = -10
 
