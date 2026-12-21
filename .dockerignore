@@ -1,0 +1,41 @@
+# Git
+.git
+.gitignore
+
+# IDE
+.vscode
+.idea
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Local configuration
+config.yaml
+
+# Test coverage
+*.out
+*.html
+
+# Build artifacts
+*.exe
+*.dll
+*.so
+*.test
+bin/
+build/
+dist/
+
+# Logs
+*.log
+
+# Temporary files
+tmp/
+temp/
+
+# Go tests
+**/*_test.go
+
+# Documentation
+README.md

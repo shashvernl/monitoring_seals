@@ -1,0 +1,25 @@
+database:
+  host: "postgres"
+  port: 5432
+  ssl_mode: "disable"
+
+redis:
+  host: "redis"
+  port: 6379
+  db: 0
+
+kafka:
+  host: "kafka"
+  port: 9094
+  seal_sighting_event_topic_name: "seal_sightings.events"
+  consumer_group_id: "seal_statistics_group"
+
+SealSightingsServiceSettings:
+  grpcAddr: ":50051"
+  httpAddr: ":8080"
+  sealStatisticsAddr: "seal_statistics:50052"
+  minCount: 1
+
+SealStatisticsServiceSettings:
+  grpcAddr: ":50052"
+  cacheTTLSeconds: 300

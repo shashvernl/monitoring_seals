@@ -103,7 +103,83 @@ services:
 
     networks:
       - seals-net
+  kafka-topic:
+    image: apache/kafka:3.9.1
 
+    depends_on:
+      kafka:
+        condition: service_healthy
+
+    entrypoint:
+      - /opt/kafka/bin/kafka-topics.sh
+
+    command:
+      - --bootstrap-server
+      - kafka:9094
+      - --create
+      - --if-not-exists
+      - --topic
+      - seal_sightings.events
+      - --partitions
+      - "1"
+      - --replication-factor
+      - "1"
+
+    networks:
+      - seals-net
+
+  seal_statistics:
+    build:
+      context: .
+      args:
+        SERVICE: seal_statistics
+
+    restart: unless-stopped
+
+    environment: &app-env
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      kafka-topic:
+        condition: service_completed_successfully
+
+    ports:
+      - "127.0.0.1:50052:50052"
+
+    networks:
+      - seals-net
+
+  seal_sightings:
+    build:
+      context: .
+      args:
+        SERVICE: seal_sightings
+
+    restart: unless-stopped
+
+    environment: *app-env
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka-topic:
+        condition: service_completed_successfully
+      seal_statistics:
+        condition: service_started
+
+    ports:
+      - "127.0.0.1:50051:50051"
+      - "127.0.0.1:8080:8080"
+
+    networks:
+      - seals-net
+      
 volumes:
   postgres_data:
   redis_data:

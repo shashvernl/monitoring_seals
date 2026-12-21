@@ -41,13 +41,15 @@ func TestSightingsGRPC(t *testing.T) {
 	defer cancel()
 
 	s := &m.SealSighting{
-		SpeciesId:    1,
-		RegionId:     1,
-		SightingDate: timestamppb.Now(),
-		Count:        15,
-		Latitude:     53.5,
-		Longitude:    108.1,
-		Notes:        "Тест gRPC",
+		SpeciesId: 1,
+		RegionId:  1,
+		SightingDate: timestamppb.New(
+			time.Now().UTC().Add(-1 * time.Hour),
+		),
+		Count:     15,
+		Latitude:  53.5,
+		Longitude: 108.1,
+		Notes:     "Тест gRPC",
 	}
 
 	save := func() uint64 {
