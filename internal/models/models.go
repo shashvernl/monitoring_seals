@@ -36,11 +36,17 @@ type SealStatistics struct {
 	MaxCount             int
 }
 
+const (
+	SealSightingCreated = "seal_sighting_created"
+	SealSightingUpdated = "seal_sighting_updated"
+	SealSightingDeleted = "seal_sighting_deleted"
+)
+
 type SealSightingEvent struct {
-	EventType  string
-	SightingID uint64
-	SpeciesID  uint64
-	RegionID   uint64
+	EventType  string `json:"event_type"`
+	SightingID uint64 `json:"sighting_id"`
+	SpeciesID  uint64 `json:"species_id,omitempty"`
+	RegionID   uint64 `json:"region_id,omitempty"`
 }
 type SealSightingFilter struct {
 	ID        *uint64
