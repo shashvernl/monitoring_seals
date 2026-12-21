@@ -17,7 +17,7 @@ kafka:
 SealSightingsServiceSettings:
   grpcAddr: ":50051"
   httpAddr: ":8080"
-  sealStatisticsAddr: "localhost:50052"
+  sealStatisticsAddr: "127.0.0.1:50052"
   minCount: 1
 
 SealStatisticsServiceSettings:
