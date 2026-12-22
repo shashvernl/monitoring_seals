@@ -16,7 +16,12 @@ RUN CGO_ENABLED=0 GOOS=linux \
     -o /app/service ./cmd/${SERVICE}
 
 
-# Этап 2. Запуск приложения
+# Swagger UI нужен в браузере даже без доступа к CDN на защите.
+FROM node:22-alpine AS swagger
+WORKDIR /ui
+RUN npm install --ignore-scripts --no-audit --no-fund swagger-ui-dist@5.17.14
+
+# Запуск приложения
 FROM alpine:3.22
 
 WORKDIR /app
@@ -29,6 +34,9 @@ COPY --from=builder /app/service /app/service
 COPY --from=builder /app/config.docker.yaml /app/config.yaml
 
 COPY --from=builder /app/internal/pb/swagger /app/internal/pb/swagger
+
+COPY --from=swagger /ui/node_modules/swagger-ui-dist/swagger-ui.css /ui/node_modules/swagger-ui-dist/swagger-ui-bundle.js /ui/node_modules/swagger-ui-dist/LICENSE /app/swagger-ui/
+ENV SWAGGER_UI_DIR=/app/swagger-ui
 
 USER seals
 

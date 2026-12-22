@@ -2,8 +2,12 @@ package main
 
 import (
 	"context"
+	"encoding/json"
+	"fmt"
 	"net/http"
 	"os"
+	"path/filepath"
+	"strings"
 
 	"github.com/grpc-ecosystem/grpc-gateway/v2/runtime"
 
@@ -17,6 +21,19 @@ func newRouter(
 	handler pb.SealSightingsServiceServer,
 ) (http.Handler, error) {
 	spec, err := os.ReadFile(specPath)
+	if err != nil {
+		return nil, err
+	}
+	var document map[string]json.RawMessage
+	if err := json.Unmarshal(spec, &document); err != nil || document["paths"] == nil {
+		return nil, fmt.Errorf("некорректная спецификация Swagger: %s", specPath)
+	}
+	document["info"] = json.RawMessage(`{
+		"title":"SealBase — мониторинг тюленей",
+		"version":"1.0.0",
+		"description":"Выберите вид и регион из справочников. Даты передавайте в формате RFC 3339, например 2026-01-15T12:00:00Z. После изменения наблюдения статистика обновляется асинхронно."
+	}`)
+	spec, err = json.Marshal(document)
 	if err != nil {
 		return nil, err
 	}
@@ -35,6 +52,20 @@ func newRouter(
 	mux := http.NewServeMux()
 
 	mux.Handle("/api/", gateway)
+	assets := "https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.17.14"
+	if dir := os.Getenv("SWAGGER_UI_DIR"); dir != "" {
+		assets = "/swagger/assets"
+		for _, name := range []string{"swagger-ui.css", "swagger-ui-bundle.js"} {
+			path := filepath.Join(dir, name)
+			if _, err := os.Stat(path); err != nil {
+				return nil, err
+			}
+			mux.HandleFunc("GET "+assets+"/"+name, func(w http.ResponseWriter, r *http.Request) {
+				http.ServeFile(w, r, path)
+			})
+		}
+	}
+	page := strings.ReplaceAll(swaggerPage, "{{assets}}", assets)
 
 	mux.HandleFunc(
 		"GET /swagger/openapi.json",
@@ -56,7 +87,7 @@ func newRouter(
 				"text/html; charset=utf-8",
 			)
 
-			w.Write([]byte(swaggerPage))
+			w.Write([]byte(page))
 		},
 	)
 
@@ -71,14 +102,14 @@ const swaggerPage = `<!doctype html>
 
     <link
         rel="stylesheet"
-        href="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.17.14/swagger-ui.css"
+        href="{{assets}}/swagger-ui.css"
     >
 </head>
 
 <body>
     <div id="swagger-ui"></div>
 
-    <script src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.17.14/swagger-ui-bundle.js"></script>
+    <script src="{{assets}}/swagger-ui-bundle.js"></script>
 
     <script>
         SwaggerUIBundle({

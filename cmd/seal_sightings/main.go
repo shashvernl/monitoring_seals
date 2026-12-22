@@ -63,6 +63,12 @@ func run(ctx context.Context) error {
 	}
 	defer db.Close()
 
+	return serve(ctx, cfg, db)
+}
+
+func serve(ctx context.Context, cfg *config.Config, db sightingservice.Storage) error {
+	settings := cfg.SealSightingsServiceSettings
+
 	producer, err := bootstrap.InitKafkaProducer(cfg)
 	if err != nil {
 		return err
@@ -76,6 +82,7 @@ func run(ctx context.Context) error {
 		return err
 	}
 	defer stats.Close()
+	stats.Connect()
 
 	service := sightingservice.New(
 		db,
@@ -126,10 +133,19 @@ func run(ctx context.Context) error {
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 
+	return serveEndpoints(ctx, server, httpServer, listener, web)
+}
+
+func serveEndpoints(ctx context.Context, server *grpc.Server, httpServer *http.Server, listener, web net.Listener) error {
 	done := make(chan error, 2)
 
 	go func() {
-		done <- server.Serve(listener)
+		err := server.Serve(listener)
+		// Остановка может начаться до первого вызова Serve.
+		if errors.Is(err, grpc.ErrServerStopped) && ctx.Err() != nil {
+			err = nil
+		}
+		done <- err
 	}()
 
 	go func() {

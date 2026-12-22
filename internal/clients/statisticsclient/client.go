@@ -26,6 +26,9 @@ func New(address string) (*Client, error) {
 
 	conn, err := grpc.NewClient(
 		address,
+		// Внутренний сервис использует настройки приложения, без DNS TXT и HTTP-прокси.
+		grpc.WithDisableServiceConfig(),
+		grpc.WithNoProxy(),
 		grpc.WithTransportCredentials(
 			insecure.NewCredentials(),
 		),
@@ -41,6 +44,11 @@ func New(address string) (*Client, error) {
 		conn:   conn,
 		client: pb.NewSealStatisticsServiceClient(conn),
 	}, nil
+}
+
+// Connect начинает подключение в фоне до первого запроса статистики.
+func (client *Client) Connect() {
+	client.conn.Connect()
 }
 
 func (client *Client) Close() error {

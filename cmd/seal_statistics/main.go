@@ -61,6 +61,12 @@ func run(ctx context.Context) error {
 	}
 	defer db.Close()
 
+	return serve(ctx, cfg, db)
+}
+
+func serve(ctx context.Context, cfg *config.Config, db statisticsservice.Storage) error {
+	addr := cfg.SealStatisticsServiceSettings.GRPCAddr
+
 	cache, err := bootstrap.InitRedisStorage(cfg)
 	if err != nil {
 		return err
@@ -106,13 +112,18 @@ func run(ctx context.Context) error {
 		api.New(service),
 	)
 
+	log.Printf("Kafka Consumer для %s", cfg.Kafka.SealSightingEventTopicName)
+	return serveEndpoints(ctx, server, listener, consumer.Consume)
+}
+
+func serveEndpoints(ctx context.Context, server *grpc.Server, listener net.Listener, consume func(context.Context) error) error {
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 
 	done := make(chan error, 2)
 
 	go func() {
-		err := consumer.Consume(ctx)
+		err := consume(ctx)
 
 		if errors.Is(err, context.Canceled) &&
 			ctx.Err() != nil {
@@ -125,15 +136,19 @@ func run(ctx context.Context) error {
 	}()
 
 	go func() {
-		done <- server.Serve(listener)
+		err := server.Serve(listener)
+		// Остановка может начаться до первого вызова Serve.
+		if errors.Is(err, grpc.ErrServerStopped) && ctx.Err() != nil {
+			err = nil
+		}
+		done <- err
 
 		cancel()
 	}()
 
 	log.Printf(
-		"gRPC слушает %s, Kafka Consumer запущен для %s",
+		"gRPC слушает %s",
 		listener.Addr(),
-		cfg.Kafka.SealSightingEventTopicName,
 	)
 
 	<-ctx.Done()

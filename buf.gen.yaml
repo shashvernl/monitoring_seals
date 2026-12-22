@@ -26,4 +26,4 @@ plugins:
   - local: protoc-gen-openapiv2
     out: internal/pb/swagger
     opt:
-      - json_names_for_fields=false
+      - json_names_for_fields=true

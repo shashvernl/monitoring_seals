@@ -14,6 +14,8 @@ import (
 )
 
 type mockStatisticsClient struct {
+	calls       int
+	firstErr    error
 	statistics  *pbmodels.SealStatistics
 	err         error
 	called      bool
@@ -28,6 +30,10 @@ func (mock *mockStatisticsClient) GetSealStatistics(
 	opts ...grpc.CallOption,
 ) (*pbmodels.SealStatistics, error) {
 	mock.called = true
+	mock.calls++
+	if mock.calls == 1 && mock.firstErr != nil {
+		return nil, mock.firstErr
+	}
 	mock.filter = filter
 
 	mock.deadline, mock.hasDeadline = ctx.Deadline()
@@ -37,6 +43,43 @@ func (mock *mockStatisticsClient) GetSealStatistics(
 	}
 
 	return mock.statistics, mock.err
+}
+
+func TestStatisticsRetry(t *testing.T) {
+	for _, tc := range []struct {
+		name              string
+		first, next, want codes.Code
+		calls             int
+	}{
+		{"таймаут первого чтения", codes.DeadlineExceeded, codes.OK, codes.OK, 2},
+		{"временная недоступность", codes.Unavailable, codes.OK, codes.OK, 2},
+		{"не более двух попыток", codes.Unavailable, codes.DeadlineExceeded, codes.DeadlineExceeded, 2},
+		{"ошибка фильтра", codes.InvalidArgument, codes.OK, codes.InvalidArgument, 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			mock := &mockStatisticsClient{
+				firstErr:   status.Error(tc.first, "first"),
+				err:        status.Error(tc.next, "second"),
+				statistics: &pbmodels.SealStatistics{TotalAnimalsObserved: 15},
+			}
+			client := &Client{client: mock}
+			got, err := client.GetSealStatistics(t.Context(), &pbmodels.SealSightingFilter{})
+			if status.Code(err) != tc.want || mock.calls != tc.calls {
+				t.Fatalf("попыток %d, ошибка %v", mock.calls, err)
+			}
+			if tc.want == codes.OK && got.GetTotalAnimalsObserved() != 15 {
+				t.Fatal("потерян результат второго запроса")
+			}
+		})
+	}
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	mock := &mockStatisticsClient{firstErr: status.Error(codes.Unavailable, "first")}
+	client := &Client{client: mock}
+	_, _ = client.GetSealStatistics(ctx, &pbmodels.SealSightingFilter{})
+	if mock.calls > 1 {
+		t.Fatal("после отмены нельзя повторять запрос")
+	}
 }
 
 func TestGetSealStatisticsSuccess(t *testing.T) {

@@ -33,11 +33,17 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type SealSightingsServiceClient interface {
+	// Добавить или изменить наблюдение. Для новой записи пропустите id или укажите 0.
 	UpsertSealSighting(ctx context.Context, in *UpsertSealSightingRequest, opts ...grpc.CallOption) (*UpsertSealSightingResponse, error)
+	// Получить наблюдения с фильтрами по виду, региону и датам.
 	GetSealSightings(ctx context.Context, in *models.SealSightingFilter, opts ...grpc.CallOption) (*GetSealSightingsResponse, error)
+	// Удалить наблюдение по идентификатору.
 	DeleteSealSighting(ctx context.Context, in *DeleteSealSightingRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
+	// Получить справочник видов тюленей.
 	GetSealSpecies(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*GetSealSpeciesResponse, error)
+	// Получить справочник регионов наблюдения.
 	GetObservationRegions(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*GetObservationRegionsResponse, error)
+	// Получить число наблюдений и статистику по количеству замеченных тюленей.
 	GetSealStatistics(ctx context.Context, in *models.SealSightingFilter, opts ...grpc.CallOption) (*models.SealStatistics, error)
 }
 
@@ -113,11 +119,17 @@ func (c *sealSightingsServiceClient) GetSealStatistics(ctx context.Context, in *
 // All implementations must embed UnimplementedSealSightingsServiceServer
 // for forward compatibility.
 type SealSightingsServiceServer interface {
+	// Добавить или изменить наблюдение. Для новой записи пропустите id или укажите 0.
 	UpsertSealSighting(context.Context, *UpsertSealSightingRequest) (*UpsertSealSightingResponse, error)
+	// Получить наблюдения с фильтрами по виду, региону и датам.
 	GetSealSightings(context.Context, *models.SealSightingFilter) (*GetSealSightingsResponse, error)
+	// Удалить наблюдение по идентификатору.
 	DeleteSealSighting(context.Context, *DeleteSealSightingRequest) (*emptypb.Empty, error)
+	// Получить справочник видов тюленей.
 	GetSealSpecies(context.Context, *emptypb.Empty) (*GetSealSpeciesResponse, error)
+	// Получить справочник регионов наблюдения.
 	GetObservationRegions(context.Context, *emptypb.Empty) (*GetObservationRegionsResponse, error)
+	// Получить число наблюдений и статистику по количеству замеченных тюленей.
 	GetSealStatistics(context.Context, *models.SealSightingFilter) (*models.SealStatistics, error)
 	mustEmbedUnimplementedSealSightingsServiceServer()
 }

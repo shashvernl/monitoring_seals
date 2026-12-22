@@ -18,6 +18,7 @@
   "paths": {
     "/api/v1/regions": {
       "get": {
+        "summary": "Получить справочник регионов наблюдения.",
         "operationId": "SealSightingsService_GetObservationRegions",
         "responses": {
           "200": {
@@ -40,6 +41,7 @@
     },
     "/api/v1/sightings": {
       "get": {
+        "summary": "Получить наблюдения с фильтрами по виду, региону и датам.",
         "operationId": "SealSightingsService_GetSealSightings",
         "responses": {
           "200": {
@@ -64,28 +66,28 @@
             "format": "uint64"
           },
           {
-            "name": "species_id",
+            "name": "speciesId",
             "in": "query",
             "required": false,
             "type": "string",
             "format": "uint64"
           },
           {
-            "name": "region_id",
+            "name": "regionId",
             "in": "query",
             "required": false,
             "type": "string",
             "format": "uint64"
           },
           {
-            "name": "date_from",
+            "name": "dateFrom",
             "in": "query",
             "required": false,
             "type": "string",
             "format": "date-time"
           },
           {
-            "name": "date_to",
+            "name": "dateTo",
             "in": "query",
             "required": false,
             "type": "string",
@@ -97,6 +99,7 @@
         ]
       },
       "post": {
+        "summary": "Добавить или изменить наблюдение. Для новой записи пропустите id или укажите 0.",
         "operationId": "SealSightingsService_UpsertSealSighting",
         "responses": {
           "200": {
@@ -129,6 +132,7 @@
     },
     "/api/v1/sightings/{id}": {
       "delete": {
+        "summary": "Удалить наблюдение по идентификатору.",
         "operationId": "SealSightingsService_DeleteSealSighting",
         "responses": {
           "200": {
@@ -161,6 +165,7 @@
     },
     "/api/v1/species": {
       "get": {
+        "summary": "Получить справочник видов тюленей.",
         "operationId": "SealSightingsService_GetSealSpecies",
         "responses": {
           "200": {
@@ -183,6 +188,7 @@
     },
     "/api/v1/statistics": {
       "get": {
+        "summary": "Получить число наблюдений и статистику по количеству замеченных тюленей.",
         "operationId": "SealSightingsService_GetSealStatistics",
         "responses": {
           "200": {
@@ -207,28 +213,28 @@
             "format": "uint64"
           },
           {
-            "name": "species_id",
+            "name": "speciesId",
             "in": "query",
             "required": false,
             "type": "string",
             "format": "uint64"
           },
           {
-            "name": "region_id",
+            "name": "regionId",
             "in": "query",
             "required": false,
             "type": "string",
             "format": "uint64"
           },
           {
-            "name": "date_from",
+            "name": "dateFrom",
             "in": "query",
             "required": false,
             "type": "string",
             "format": "date-time"
           },
           {
-            "name": "date_to",
+            "name": "dateTo",
             "in": "query",
             "required": false,
             "type": "string",
@@ -333,15 +339,15 @@
           "type": "string",
           "format": "uint64"
         },
-        "species_id": {
+        "speciesId": {
           "type": "string",
           "format": "uint64"
         },
-        "region_id": {
+        "regionId": {
           "type": "string",
           "format": "uint64"
         },
-        "sighting_date": {
+        "sightingDate": {
           "type": "string",
           "format": "date-time"
         },
@@ -372,7 +378,7 @@
         "name": {
           "type": "string"
         },
-        "latin_name": {
+        "latinName": {
           "type": "string"
         },
         "description": {
@@ -386,23 +392,23 @@
     "v1SealStatistics": {
       "type": "object",
       "properties": {
-        "total_sightings": {
+        "totalSightings": {
           "type": "string",
           "format": "uint64"
         },
-        "total_animals_observed": {
+        "totalAnimalsObserved": {
           "type": "string",
           "format": "uint64"
         },
-        "average_count": {
+        "averageCount": {
           "type": "number",
           "format": "double"
         },
-        "min_count": {
+        "minCount": {
           "type": "integer",
           "format": "int32"
         },
-        "max_count": {
+        "maxCount": {
           "type": "integer",
           "format": "int32"
         }

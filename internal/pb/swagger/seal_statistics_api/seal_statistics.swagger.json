@@ -48,23 +48,23 @@
     "v1SealStatistics": {
       "type": "object",
       "properties": {
-        "total_sightings": {
+        "totalSightings": {
           "type": "string",
           "format": "uint64"
         },
-        "total_animals_observed": {
+        "totalAnimalsObserved": {
           "type": "string",
           "format": "uint64"
         },
-        "average_count": {
+        "averageCount": {
           "type": "number",
           "format": "double"
         },
-        "min_count": {
+        "minCount": {
           "type": "integer",
           "format": "int32"
         },
-        "max_count": {
+        "maxCount": {
           "type": "integer",
           "format": "int32"
         }

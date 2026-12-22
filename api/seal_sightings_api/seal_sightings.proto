@@ -14,6 +14,7 @@ import "models/seal_statistics_model.proto";
 
 service SealSightingsService {
 
+    // Добавить или изменить наблюдение. Для новой записи пропустите id или укажите 0.
     rpc UpsertSealSighting(UpsertSealSightingRequest)
         returns (UpsertSealSightingResponse) {
         option (google.api.http) = {
@@ -22,6 +23,7 @@ service SealSightingsService {
         };
     }
 
+    // Получить наблюдения с фильтрами по виду, региону и датам.
     rpc GetSealSightings(seals.models.v1.SealSightingFilter)
         returns (GetSealSightingsResponse) {
         option (google.api.http) = {
@@ -29,6 +31,7 @@ service SealSightingsService {
         };
     }
 
+    // Удалить наблюдение по идентификатору.
     rpc DeleteSealSighting(DeleteSealSightingRequest)
         returns (google.protobuf.Empty) {
         option (google.api.http) = {
@@ -36,6 +39,7 @@ service SealSightingsService {
         };
     }
 
+    // Получить справочник видов тюленей.
     rpc GetSealSpecies(google.protobuf.Empty)
         returns (GetSealSpeciesResponse) {
         option (google.api.http) = {
@@ -43,6 +47,7 @@ service SealSightingsService {
         };
     }
 
+    // Получить справочник регионов наблюдения.
     rpc GetObservationRegions(google.protobuf.Empty)
         returns (GetObservationRegionsResponse) {
         option (google.api.http) = {
@@ -50,6 +55,7 @@ service SealSightingsService {
         };
     }
 
+    // Получить число наблюдений и статистику по количеству замеченных тюленей.
     rpc GetSealStatistics(seals.models.v1.SealSightingFilter)
         returns (seals.models.v1.SealStatistics) {
         option (google.api.http) = {
