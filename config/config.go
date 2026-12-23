@@ -46,6 +46,7 @@ type SealSightingsServiceSettings struct {
 }
 
 type SealStatisticsServiceSettings struct {
+	HTTPAddr        string `yaml:"httpAddr"`
 	GRPCAddr        string `yaml:"grpcAddr"`
 	CacheTTLSeconds int    `yaml:"cacheTTLSeconds"`
 }

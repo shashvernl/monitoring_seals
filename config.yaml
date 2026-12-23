@@ -6,7 +6,7 @@ database:
 redis:
   host: "localhost"
   port: 16379
-  db: 0 # номер логической базы редис
+  db: 0 
 
 kafka:
   host: "localhost"
@@ -16,10 +16,11 @@ kafka:
 
 SealSightingsServiceSettings:
   grpcAddr: ":50051"
-  httpAddr: ":8080"
+  httpAddr: ":8081"
   sealStatisticsAddr: "127.0.0.1:50052"
   minCount: 1
 
 SealStatisticsServiceSettings:
+  httpAddr: ":8082"
   grpcAddr: ":50052"
   cacheTTLSeconds: 300 # время жизни инфы в кеше

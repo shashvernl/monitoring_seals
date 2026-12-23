@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Swagger UI</title>
+  <link rel="stylesheet" href="swagger-ui.css">
+  <style>
+    body { margin: 0; font: 16px Arial, sans-serif; }
+    nav { max-width: 1460px; margin: auto; padding: 20px; }
+    nav a {
+      display: inline-block;
+      padding: 8px 12px;
+      border: 1px solid #bbb;
+      border-radius: 4px;
+      color: #333;
+      text-decoration: none;
+    }
+    nav a[aria-current] { background: #333; color: white; border-color: #333; }
+    .swagger-ui .info { margin: 0 0 20px; }
+    .swagger-ui .info .title { font-size: 24px; }
+    .swagger-ui .opblock[class] { background: white; border-color: #ddd; }
+    .swagger-ui .opblock-tag { font-size: 18px; }
+  </style>
+</head>
+<body>
+  <nav aria-label="Сервисы">
+    <a href="?service=sightings">Наблюдения</a>
+    <a href="?service=statistics">Статистика</a>
+  </nav>
+  <div id="swagger-ui"></div>
+  <script src="swagger-ui-bundle.js"></script>
+  <script>
+    const statistics = new URLSearchParams(location.search).get('service') === 'statistics';
+    document.querySelectorAll('nav a')[statistics ? 1 : 0].setAttribute('aria-current', 'page');
+    window.ui = SwaggerUIBundle({
+      dom_id: '#swagger-ui',
+      url: 'http://127.0.0.1:' + (statistics ? 8082 : 8081) + '/swagger.json',
+      deepLinking: true,
+      validatorUrl: null
+    });
+  </script>
+</body>
+</html>

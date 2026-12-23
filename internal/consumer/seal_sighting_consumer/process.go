@@ -55,7 +55,6 @@ func (consumer *Consumer) processMessage(
 		}
 
 	case models.SealSightingDeleted:
-		// Для удаления достаточно ID наблюдения.
 
 	default:
 		return fmt.Errorf(

@@ -33,7 +33,7 @@ type ObservationRegion struct {
 
 func (x *ObservationRegion) Reset() {
 	*x = ObservationRegion{}
-	mi := &file_models_observation_region_model_proto_msgTypes[0]
+	mi := &file_models_observation_region_model_proto_msgTypes[0] //cброс полей
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }

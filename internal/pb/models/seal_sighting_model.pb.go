@@ -44,7 +44,7 @@ func (x *SealSighting) Reset() {
 }
 
 func (x *SealSighting) String() string {
-	return protoimpl.X.MessageStringOf(x)
+	return protoimpl.X.MessageStringOf(x) //преобразование объекта в вид с которым работает библиотека протобаф
 }
 
 func (*SealSighting) ProtoMessage() {}

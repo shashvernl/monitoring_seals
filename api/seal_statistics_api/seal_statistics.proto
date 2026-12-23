@@ -4,11 +4,17 @@ package seals.statistics.v1;
 
 option go_package = "github.com/shashvernl/monitoring_seals/internal/pb/seal_statistics_api;seal_statistics_api";
 
+import "google/api/annotations.proto";
 import "models/seal_sighting_model.proto";
 import "models/seal_statistics_model.proto";
 
 service SealStatisticsService {
 
+    // Получить статистику напрямую из сервиса статистики.
     rpc GetSealStatistics(seals.models.v1.SealSightingFilter)
-        returns (seals.models.v1.SealStatistics);
+        returns (seals.models.v1.SealStatistics) {
+        option (google.api.http) = {
+            get: "/api/v1/statistics"
+        };
+    }
 }

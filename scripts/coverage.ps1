@@ -1,4 +1,3 @@
-# Run from any directory. Include both cmd packages, exclude generated protobuf code.
 $ErrorActionPreference = 'Stop'
 Push-Location (Split-Path -Parent $PSScriptRoot)
 try {
